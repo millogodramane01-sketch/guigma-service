@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GUIGMA SERVICE - Vente & Pose, Matériel de Construction, Immobilier</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+
+    <!-- Configuration Tailwind et Polices -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        // Palette : Bleu professionnel pour Header/Footer, Rouge pour les accents
+                        'primary-blue': '#0F4C81', // Bleu profond
+                        'primary-red': '#990000',  // Carmin/Bordeaux (pour les cartes Service)
+                        'accent-red': '#EF4444',   // Rouge vif (pour les boutons sur fond clair)
+                        'bg-light': '#FFFFFF',     // Fond blanc
+                        'text-dark': '#1F2937',    // Noir foncé
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Fond blanc pur pour l'arrière-plan */
+        .body-bg {
+            background-color: #FFFFFF; 
+        }
+        /* Styles pour les conteneurs de défilement */
+        .scrolling-container {
+            scroll-snap-type: x mandatory; /* Assure que le scroll s'arrête net sur chaque élément */
+            -webkit-overflow-scrolling: touch;
+        }
+        .scrolling-container::-webkit-scrollbar { height: 6px; }
+        .scrolling-container::-webkit-scrollbar-thumb { background-color: #990000; border-radius: 3px; }
+        .scrolling-container::-webkit-scrollbar-track { background-color: #F3F4F6; }
+
+        /* Styles des éléments individuels */
+        .scroll-item { 
+            scroll-snap-align: start; 
+            flex-shrink: 0; 
+            cursor: pointer; 
+            transition: transform 0.3s ease, box-shadow 0.3s ease; 
+        }
+        .scroll-item:hover { transform: translateY(-5px); box-shadow: 0 15px 25px -3px rgba(153, 0, 0, 0.4); }
+        
+        /* Styles des boutons généraux */
+        .whatsapp-btn { background-color: #25D366; transition: background-color 0.3s, transform 0.2s; }
+        .whatsapp-btn:hover { background-color: #128C7E; transform: scale(1.05); }
+        .btn-effect { transition: background-color 0.3s, transform 0.2s, box-shadow 0.3s; }
+        .btn-effect:hover { transform: scale(1.05); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1); }
+        .card-effect { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .card-effect:hover { transform: scale(1.02); box-shadow: 0 15px 25px -3px rgba(31, 41, 55, 0.15), 0 6px 10px -4px rgba(31, 41, 55, 0.08); }
+
+        /* Styles des flèches de navigation */
+        .scroll-arrow {
+            /* Positionnement et style des flèches */
+            z-index: 20;
+            opacity: 0.8;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #0F4C81; /* Couleur primaire Bleu */
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            padding: 0.75rem 0.5rem;
+        }
+        .scroll-arrow:hover {
+            opacity: 1;
+            transform: scale(1.1) translateY(-50%);
+            background-color: #0F4C81;
+            color: white;
+        }
+        /* Masquer par défaut sur mobile, mais peut être surchargé par les classes tailwind */
+        @media (max-width: 767px) {
+            .scroll-arrow { display: none !important; }
+        }
+    </style>
+</head>
+
+<body class="body-bg text-text-dark font-sans leading-relaxed">
+
+    <!-- MODAL (Plein Écran) -->
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-95 z-50 hidden flex items-center justify-center p-4" onclick="closeModal()">
+        <div id="modal-content-wrapper" class="relative max-w-full max-h-full" onclick="event.stopPropagation()">
+        </div>
+        <button onclick="closeModal()" class="absolute top-4 right-4 text-white text-4xl font-bold p-2 rounded-full hover:bg-white hover:text-primary-red transition duration-300">&times;</button>
+    </div>
+
+    <!-- HEADER & NAVIGATION (FOND BLEU) -->
+    <header class="sticky top-0 z-40 bg-primary-blue shadow-lg border-b-4 border-accent-red/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center py-4">
+            <!-- Nom/Logo en Blanc (Bien visible sur fond bleu) -->
+            <div class="text-2xl sm:text-3xl font-extrabold text-white tracking-wide">
+                GUIGMA SERVICE
+            </div>
+            <!-- Liens de navigation en GRAS et Blanc -->
+            <nav class="hidden md:flex space-x-6 lg:space-x-10">
+                <a href="#apropos" class="text-white hover:text-accent-red transition duration-300 font-extrabold">À Propos</a>
+                <a href="#services" class="text-white hover:text-accent-red transition duration-300 font-extrabold">Services</a>
+                <a href="#galerie" class="text-white hover:text-accent-red transition duration-300 font-extrabold">Images</a>
+                <a href="#videos" class="text-white hover:text-accent-red transition duration-300 font-extrabold">Vidéos</a>
+                <a href="#contact" class="text-white hover:text-accent-red transition duration-300 font-extrabold">Contact</a>
+            </nav>
+            <div class="flex space-x-3">
+                <!-- WhatsApp (Reste Vert pour la marque) -->
+                <a id="whatsapp-link" target="_blank" class="whatsapp-btn p-3 rounded-full shadow-lg btn-effect" title="Contactez-nous via WhatsApp">
+                    <i class="fab fa-whatsapp text-white text-xl"></i>
+                </a>
+                <!-- Facebook (Bleu clair/blanc sur le Header Bleu) -->
+                <a href="https://www.facebook.com/profile.php?id=61556590324790" target="_blank" class="bg-blue-600 p-3 rounded-full shadow-lg hover:bg-blue-700 btn-effect" title="Notre page Facebook">
+                    <i class="fab fa-facebook-f text-white text-xl"></i>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+
+        <!-- 1. SECTION ACCUEIL & À PROPOS -->
+        <section id="apropos" class="py-16 md:py-24 text-center">
+            <h1 class="text-4xl sm:text-6xl font-extrabold mb-4 text-text-dark">
+                Votre <strong>sécurité</strong>, notre <strong>expertise</strong>.
+            </h1>
+            <p class="text-xl sm:text-2xl text-gray-600 max-w-4xl mx-auto mb-12">
+                GUIGMA SERVICE est votre partenaire privilégié pour des solutions complètes en <strong>sécurité physique, matériel de construction et transactions immobilières fiables</strong> à Ouagadougou.
+            </p>
+            <div class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl border-4 border-primary-red card-effect text-text-dark">
+                <h2 class="text-3xl font-bold mb-4 border-b-2 border-primary-red/20 pb-2 inline-block">Qui sommes-nous ?</h2>
+                <p class="text-lg mt-4 text-left">
+                    Notre équipe est dédiée à vous fournir des produits et services de haute qualité. Que ce soit pour sécuriser votre propriété avec des clôtures de pointe (grillagées, barbelées, électroniques), vous équiper en matériaux de construction solides, ou vous accompagner dans l'achat de terrains, notre expertise locale est votre garantie de succès. Nous sommes basés à <strong>Ouagadougou (Balkui)</strong>.
+                </p>
+                <div class="mt-6 text-center">
+                    <button onclick="document.getElementById('contact').scrollIntoView({behavior: 'smooth'});" class="bg-primary-red text-white font-bold py-3 px-8 rounded-full mt-4 hover:bg-accent-red btn-effect shadow-md">
+                        Contacter un Expert
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. SECTION SERVICES (Mise en page Verticale avec style 3D) -->
+        <section id="services" class="py-16">
+            <h2 class="text-4xl font-extrabold text-center mb-12 text-primary-red">Nos Domaines de Spécialisation</h2>
+            
+            <div class="grid grid-cols-1 gap-10 max-w-3xl mx-auto">
+                
+                <!-- Bloc Service 1: Clôtures & Sécurité -->
+                <div class="bg-white p-8 rounded-2xl shadow-2xl border-4 border-primary-red card-effect">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <i class="fas fa-fence text-4xl text-primary-red flex-shrink-0"></i>
+                        <h3 class="text-3xl font-bold text-text-dark">Clôtures & Sécurité</h3>
+                    </div>
+                    <ul class="text-gray-700 space-y-3 mt-5 list-disc pl-8 text-lg font-semibold">
+                        <li><strong>Vente & Pose de clôtures grillagées</strong> (longévité et robustesse).</li>
+                        <li>Systèmes de protection avec <strong>clôtures barbelées et rasoirs</strong>.</li>
+                        <li>Installation de <strong>clôtures électroniques</strong> pour une sécurité maximale.</li>
+                    </ul>
+                    <p class="mt-6 text-base font-bold text-accent-red border-t border-gray-100 pt-4">Nous assurons une pose professionnelle et fiable.</p>
+                </div>
+
+                <!-- Bloc Service 2: Matériel de Construction -->
+                <div class="bg-white p-8 rounded-2xl shadow-2xl border-4 border-primary-red card-effect">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <i class="fas fa-hard-hat text-4xl text-primary-red flex-shrink-0"></i>
+                        <h3 class="text-3xl font-bold text-text-dark">Matériel de Construction</h3>
+                    </div>
+                    <ul class="text-gray-700 space-y-3 mt-5 list-disc pl-8 text-lg font-semibold">
+                        <li>Distribution de <strong>ciment et agrégats</strong> (sable, gravier).</li>
+                        <li><strong>Fer à béton</strong> et armatures métalliques.</li>
+                        <li>Outils et équipements essentiels pour tous vos chantiers.</li>
+                    </ul>
+                    <p class="mt-6 text-base font-bold text-accent-red border-t border-gray-100 pt-4">Des matériaux de qualité pour des fondations solides.</p>
+                </div>
+
+                <!-- Bloc Service 3: Vente de Terrains (Immobilier) -->
+                <div class="bg-white p-8 rounded-2xl shadow-2xl border-4 border-primary-red card-effect">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <i class="fas fa-city text-4xl text-primary-red flex-shrink-0"></i>
+                        <h3 class="text-3xl font-bold text-text-dark">Vente de Terrains</h3>
+                    </div>
+                    <ul class="text-gray-700 space-y-3 mt-5 list-disc pl-8 text-lg font-semibold">
+                        <li>Terrains <strong>immobiliers</strong> (résidentiels et commerciaux).</li>
+                        <li>Terrains <strong>municipaux</strong> et accompagnement administratif.</li>
+                        <li>Conseil expert pour un investissement sécurisé et légal.</li>
+                    </ul>
+                    <p class="mt-6 text-base font-bold text-accent-red border-t border-gray-100 pt-4">L'immobilier, un investissement pour l'avenir.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SECTION GALERIE D'IMAGES (18 Photos) -->
+        <section id="galerie" class="py-16">
+            <h2 class="text-4xl font-extrabold text-center mb-8 text-primary-red">Nos Réalisations en Images (18 Photos)</h2>
+            <p class="text-center text-gray-500 mb-6">
+                Faites défiler automatiquement, ou utilisez les flèches pour une navigation rapide.
+            </p>
+            
+            <div class="relative max-w-7xl mx-auto">
+                <div id="image-gallery" class="scrolling-container flex overflow-x-auto space-x-4 p-4 rounded-xl border-2 border-primary-red/20 bg-gray-50 shadow-inner">
+                    <!-- Les images seront générées ici par JavaScript -->
+                </div>
+                
+                <!-- Flèche Gauche pour Images (Hidden on mobile) -->
+                <button id="image-prev" class="scroll-arrow hidden md:block absolute left-0 top-1/2 -translate-y-1/2 ml-4 rounded-full">
+                    <i class="fas fa-chevron-left text-2xl"></i>
+                </button>
+                <!-- Flèche Droite pour Images (Hidden on mobile) -->
+                <button id="image-next" class="scroll-arrow hidden md:block absolute right-0 top-1/2 -translate-y-1/2 mr-4 rounded-full">
+                    <i class="fas fa-chevron-right text-2xl"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 4. SECTION VIDÉOS (2 Vidéos) -->
+        <section id="videos" class="py-16">
+            <h2 class="text-4xl font-extrabold text-center mb-8 text-primary-red">Démonstrations & Témoignages (2 Clips)</h2>
+            <p class="text-center text-gray-500 mb-6">
+                Visionnez nos vidéos de présentation des produits ou des témoignages clients.
+            </p>
+            
+            <div class="relative max-w-7xl mx-auto">
+                <div id="video-gallery" class="scrolling-container flex overflow-x-auto space-x-4 p-4 rounded-xl border-2 border-primary-red/20 bg-gray-50 shadow-inner">
+                    <!-- Les vidéos seront générées ici par JavaScript -->
+                </div>
+
+                <!-- Flèche Gauche pour Vidéos (Hidden on mobile) -->
+                <button id="video-prev" class="scroll-arrow hidden md:block absolute left-0 top-1/2 -translate-y-1/2 ml-4 rounded-full">
+                    <i class="fas fa-chevron-left text-2xl"></i>
+                </button>
+                <!-- Flèche Droite pour Vidéos (Hidden on mobile) -->
+                <button id="video-next" class="scroll-arrow hidden md:block absolute right-0 top-1/2 -translate-y-1/2 mr-4 rounded-full">
+                    <i class="fas fa-chevron-right text-2xl"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. SECTION CONTACT (FOND ROUGE) -->
+        <section id="contact" class="py-16 md:py-24 text-center bg-primary-red text-white rounded-3xl shadow-2xl">
+            <h2 class="text-4xl font-extrabold mb-6 text-white">Prenons Contact</h2>
+            <p class="text-xl max-w-2xl mx-auto mb-8">
+                Notre équipe est à votre écoute du <strong>lundi au vendredi, de 8h à 18h</strong>. Indiquez l'objet de votre demande pour une réponse rapide.
+            </p>
+
+            <div class="flex flex-col md:flex-row justify-center space-y-6 md:space-y-0 md:space-x-12">
+                
+                <!-- Localisation -->
+                <div class="p-6 flex items-start space-x-4">
+                    <i class="fas fa-map-marker-alt text-3xl text-white flex-shrink-0 mt-1"></i>
+                    <div class="text-left">
+                        <p class="text-sm text-gray-300">Adresse</p>
+                        <p class="text-lg font-semibold">Ouagadougou (Balkui)</p>
+                    </div>
+                </div>
+
+                <!-- WhatsApp (Principal) -->
+                <div class="p-6 flex items-start space-x-4">
+                    <i class="fab fa-whatsapp text-3xl text-white flex-shrink-0 mt-1"></i>
+                    <div class="text-left">
+                        <p class="text-sm text-gray-300">WhatsApp (Principal)</p>
+                        <a href="https://wa.me/22669730038" target="_blank" class="text-lg font-semibold text-white hover:text-accent-red transition btn-effect">
+                            +226 69 73 00 38
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Téléphones -->
+                <div class="p-6 flex items-start space-x-4">
+                    <i class="fas fa-phone-alt text-3xl text-white flex-shrink-0 mt-1"></i>
+                    <div class="text-left">
+                        <p class="text-sm text-gray-300">Autres Contacts</p>
+                        <a href="tel:+22657002509" class="block text-lg font-semibold text-white hover:text-accent-red transition">+226 57 00 25 09</a>
+                        <a href="tel:+22661850659" class="block text-lg font-semibold text-white hover:text-accent-red transition">+226 61 85 06 59</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER (FOND BLEU et TEXTE BLANC) -->
+    <footer class="bg-primary-blue mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center text-sm text-white">
+            <p>&copy; <span id="current-year"></span> GUIGMA SERVICE. Tous droits réservés.</p>
+            <div class="mt-4 space-x-4">
+                <a href="#" class="hover:text-accent-red transition duration-300 font-medium">Mentions Légales</a>
+                <span class="text-gray-400">|</span>
+                <a href="#" class="hover:text-accent-red transition duration-300 font-medium">Politique de Confidentialité</a>
+                <span class="text-gray-400">|</span>
+                <a href="#" class="hover:text-accent-red transition duration-300 font-medium">Conditions Générales de Vente</a>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        document.getElementById('current-year').textContent = new Date().getFullYear();
+
+        // --- Configuration et Données de la Galerie ---
+        const IMAGE_COUNT = 18; 
+        const VIDEO_COUNT = 2; 
+        // Distances de défilement ajustées pour le responsive
+        // Note: La distance de 350px et 450px est choisie pour correspondre aux largeurs des éléments (w-64 ou w-80/w-96 + margin/padding)
+        const IMAGE_SCROLL_DISTANCE = 350; 
+        const VIDEO_SCROLL_DISTANCE = 450; 
+        const AUTO_SCROLL_INTERVAL = 4000; // 4 secondes
+
+        const imageGallery = document.getElementById('image-gallery');
+        const videoGallery = document.getElementById('video-gallery');
+        const modal = document.getElementById('modal');
+        const modalContentWrapper = document.getElementById('modal-content-wrapper');
+
+        // Réglage du lien WhatsApp (numéro principal)
+        document.getElementById('whatsapp-link').href = 'https://wa.me/22669730038?text=Bonjour%20GUIGMA%20SERVICE%2C%20je%20souhaite%20en%20savoir%20plus%20sur%20vos%20services.';
+
+        // Ouvre le modal et insère le contenu (image ou vidéo)
+        function openModal(element) {
+            modalContentWrapper.innerHTML = '';
+            let content;
+
+            if (element.tagName === 'IMG' || element.dataset.type === 'placeholder') {
+                content = document.createElement('img');
+                const src = element.dataset.src || element.src; 
+                content.src = src;
+                content.alt = element.alt;
+                content.className = 'max-w-full max-h-screen object-contain rounded-lg shadow-2xl';
+            } else if (element.tagName === 'VIDEO') {
+                content = document.createElement('video');
+                content.src = element.src;
+                content.controls = true;
+                content.autoplay = true;
+                content.loop = true;
+                content.className = 'max-w-full max-h-screen object-contain rounded-lg shadow-2xl';
+                content.style.maxWidth = '80vw'; 
+                content.style.maxHeight = '80vh';
+            }
+
+            if (content) {
+                modalContentWrapper.appendChild(content);
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; 
+            }
+        }
+
+        // Ferme le modal
+        function closeModal() {
+            const videoElement = modalContentWrapper.querySelector('video');
+            if (videoElement) {
+                videoElement.pause();
+            }
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; 
+            modalContentWrapper.innerHTML = ''; 
+        }
+
+
+        // --- LOGIQUE DE GALERIE INTERACTIVE ET SLIDESHOW ---
+        
+        const scrollTimers = {};
+
+        /**
+         * Défile la galerie d'une distance donnée (pour les flèches).
+         * @param {HTMLElement} gallery - L'élément conteneur de la galerie.
+         * @param {number} distance - Distance en pixels à défiler (positive pour droite, négative pour gauche).
+         */
+        function manualScroll(gallery, distance) {
+            gallery.scrollBy({
+                left: distance,
+                behavior: 'smooth'
+            });
+            // Arrêter le défilement automatique pendant un instant après interaction manuelle
+            restartAutoScroll(gallery);
+        }
+
+        /**
+         * Défile la galerie automatiquement (pour le mode slideshow).
+         * @param {HTMLElement} gallery - L'élément conteneur de la galerie.
+         * @param {number} scrollStep - La distance de défilement (doit être la largeur d'un élément).
+         */
+        function autoScroll(gallery, scrollStep) {
+            // Si l'élément de la galerie est défini, on essaie d'obtenir la taille réelle de son premier enfant.
+            // Cela rend le défilement plus précis si la taille des éléments change avec le responsive.
+            let step = scrollStep;
+            const firstChild = gallery.firstElementChild;
+            if (firstChild) {
+                // Largeur de l'élément + marge à droite (ici 0.25rem = 4px, donc 350 ou 450 est proche)
+                step = firstChild.offsetWidth + 16; 
+            }
+
+            // Vérifie si la galerie a atteint la fin (avec une petite marge d'erreur de 5px)
+            if (gallery.scrollLeft + gallery.clientWidth >= gallery.scrollWidth - 5) {
+                // Si oui, retourne au début
+                gallery.scrollTo({ left: 0, behavior: 'smooth' });
+            } else {
+                // Sinon, avance d'un pas
+                gallery.scrollBy({ left: step, behavior: 'smooth' });
+            }
+        }
+
+        /**
+         * Arrête l'auto-défilement puis le relance après un délai.
+         * @param {HTMLElement} gallery - L'élément conteneur de la galerie.
+         */
+        function restartAutoScroll(gallery) {
+            const id = gallery.id;
+            clearInterval(scrollTimers[id]);
+            // Relancer le timer après une pause
+            scrollTimers[id] = setTimeout(() => {
+                const step = id === 'image-gallery' ? IMAGE_SCROLL_DISTANCE : VIDEO_SCROLL_DISTANCE;
+                scrollTimers[id] = setInterval(() => autoScroll(gallery, step), AUTO_SCROLL_INTERVAL);
+            }, 5000); // 5 secondes de pause avant de relancer l'auto-scroll
+        }
+
+        /**
+         * Configure le défilement et les boutons pour une galerie.
+         * @param {string} galleryId - ID de la galerie (ex: 'image-gallery').
+         * @param {string} prevBtnId - ID du bouton précédent (ex: 'image-prev').
+         * @param {string} nextBtnId - ID du bouton suivant (ex: 'image-next').
+         * @param {number} scrollDistance - Distance de défilement pour les boutons.
+         */
+        function setupGallery(galleryId, prevBtnId, nextBtnId, scrollDistance) {
+            const gallery = document.getElementById(galleryId);
+            const prevBtn = document.getElementById(prevBtnId);
+            const nextBtn = document.getElementById(nextBtnId);
+
+            if (!gallery) return;
+
+            // Démarrage de l'auto-défilement
+            scrollTimers[galleryId] = setInterval(() => autoScroll(gallery, scrollDistance), AUTO_SCROLL_INTERVAL);
+
+            // Gestionnaires d'événements pour les boutons
+            if (prevBtn) {
+                prevBtn.onclick = () => manualScroll(gallery, -scrollDistance);
+            }
+            if (nextBtn) {
+                nextBtn.onclick = () => manualScroll(gallery, scrollDistance);
+            }
+
+            // Arrêter l'auto-scroll lors de l'interaction de l'utilisateur (mouse/touch)
+            gallery.addEventListener('mouseover', () => clearInterval(scrollTimers[galleryId]));
+            gallery.addEventListener('mouseleave', () => restartAutoScroll(gallery));
+            
+            // Pour le touch/drag
+            gallery.addEventListener('touchstart', () => clearInterval(scrollTimers[galleryId]));
+            gallery.addEventListener('touchend', () => restartAutoScroll(gallery));
+        }
+
+        // Chargement des images (utilise photo_1.jpeg... par défaut)
+        function loadImages() {
+            const EXTENSION = '.jpeg'; 
+            
+            for (let i = 1; i <= IMAGE_COUNT; i++) {
+                const imgContainer = document.createElement('div');
+                // w-64/w-80 est défini pour que la largeur s'adapte entre mobile et desktop
+                imgContainer.className = 'scroll-item w-64 h-40 md:w-80 md:h-52 bg-gray-200 rounded-lg overflow-hidden shadow-md'; 
+
+                const imagePath = `images/photo_${i}${EXTENSION}`; 
+                const placeholderUrl = `https://placehold.co/800x520/990000/FFFFFF?text=PROJET+${i}`;
+
+                const img = document.createElement('img');
+                img.src = imagePath; 
+                img.alt = `Projet ${i} - GUIGMA SERVICE`;
+                img.className = 'w-full h-full object-cover transition duration-300';
+                img.dataset.src = imagePath; 
+                
+                img.onerror = function() {
+                    img.src = placeholderUrl;
+                    img.className = 'w-full h-full object-contain p-4 transition duration-300 bg-gray-300';
+                    img.dataset.type = 'placeholder';
+                    img.dataset.src = placeholderUrl.replace('800x520', '1200x800'); 
+                };
+
+                img.onclick = () => openModal(img);
+                
+                imgContainer.appendChild(img);
+                imageGallery.appendChild(imgContainer);
+            }
+        }
+
+        // Chargement des vidéos (utilise video_1.mp4 et video_2.mp4 par défaut)
+        function loadVideos() {
+            for (let i = 1; i <= VIDEO_COUNT; i++) {
+                const videoContainer = document.createElement('div');
+                // w-80/w-96 est défini pour que la largeur s'adapte entre mobile et desktop
+                videoContainer.className = 'scroll-item w-80 h-48 md:w-96 md:h-56 bg-gray-200 rounded-lg overflow-hidden shadow-md';
+
+                const videoPath = `videos/video_${i}.mp4`; 
+
+                const video = document.createElement('video');
+                video.src = videoPath;
+                video.alt = `Vidéo ${i} - GUIGMA SERVICE`;
+                video.className = 'w-full h-full object-cover transition duration-300';
+                video.setAttribute('preload', 'metadata');
+                
+                let isLoaded = false;
+                
+                video.onloadedmetadata = function() {
+                    video.onclick = () => openModal(video);
+                    isLoaded = true;
+                };
+
+                video.onerror = function() {
+                    if (!isLoaded) {
+                        videoContainer.innerHTML = `
+                            <div class="w-full h-full flex flex-col items-center justify-center text-center bg-gray-300 text-primary-red font-bold p-4 text-sm">
+                                <i class="fas fa-video text-2xl mb-2"></i>
+                                <span class="block">VIDÉO ${i} MANQUANTE</span>
+                                <span class="block font-normal text-xs mt-1">(Assurez-vous que le fichier videos/video_${i}.mp4 existe)</span>
+                            </div>
+                        `;
+                    }
+                };
+                
+                videoContainer.appendChild(video);
+                videoGallery.appendChild(videoContainer);
+            }
+        }
+
+        window.onload = function() {
+            loadImages();
+            loadVideos();
+            
+            // Configuration des galeries
+            setupGallery('image-gallery', 'image-prev', 'image-next', IMAGE_SCROLL_DISTANCE);
+            setupGallery('video-gallery', 'video-prev', 'video-next', VIDEO_SCROLL_DISTANCE);
+        };
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
